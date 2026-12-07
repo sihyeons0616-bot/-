@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한문교육용 기초한자 900자 암기장</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Noto Serif KR (한자 가독성 극대화) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        .hanja-font {
+            font-family: 'Noto Serif KR', serif;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5 cursor-pointer" onclick="goHome()">
+                <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center font-bold hanja-font text-xl shadow-sm">
+                    漢
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">기초한자 900자 마스터</h1>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">한문교육용 기초한자(중) 완벽 암기 시스템</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span id="header-progress-badge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
+                    총 18구간 (50자 단위 · 900자)
+                </span>
+                <button onclick="goHome()" class="px-3.5 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-xl transition">
+                    목록으로
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- 1. 구간 선택 화면 (홈) -->
+        <section id="view-home" class="space-y-6 pb-24">
+            <!-- 상단 안내 및 검색/필터 바 -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">학습할 한자 구간을 선택하세요 (복수 선택 가능)</h2>
+                        <p class="text-sm text-slate-500 mt-1">50자 단위로 나뉜 칸을 클릭해 1개만 풀거나, 여러 구간을 동시에 선택해 한 번에 퀴즈를 풀 수 있습니다.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative flex-grow sm:flex-grow-0">
+                            <input type="text" id="search-input" placeholder="한자, 뜻, 음 검색..." 
+                                oninput="renderSetGrid()"
+                                class="w-full sm:w-52 pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <button id="btn-global-wrong" onclick="startGlobalWrongQuiz()" class="hidden px-4 py-2 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 font-semibold text-sm rounded-xl transition flex items-center gap-1.5">
+                            <span>오답 노트 복습</span>
+                            <span id="global-wrong-count" class="bg-rose-600 text-white text-xs px-1.5 py-0.5 rounded-full">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 전체 선택 / 해제 및 학습 팁 바 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <button onclick="selectAllSets()" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+                            전체 선택
+                        </button>
+                        <button onclick="clearSelectedSets()" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition">
+                            선택 해제
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 18개 구간(50자 단위) 그리드 -->
+            <div id="sets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- 자바스크립트로 카드 렌더링 -->
+            </div>
+
+            <!-- 하단 고정 플로팅 액션 바 (선택한 구간 퀴즈 시작) -->
+            <div id="selection-action-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-3xl bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center justify-between gap-4 z-30 transition-all">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-bold text-sm flex items-center justify-center" id="selected-set-count">0</span>
+                    <div>
+                        <p class="text-sm font-bold text-white" id="selected-summary-text">선택된 구간이 없습니다</p>
+                        <p class="text-xs text-slate-400" id="selected-detail-text">학습할 칸을 1개 이상 선택해 주세요</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <label class="hidden sm:flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer mr-2 select-none">
+                        <input type="checkbox" id="chk-shuffle" class="rounded text-indigo-500 focus:ring-indigo-500 bg-slate-800 border-slate-600">
+                        <span>순서 섞기</span>
+                    </label>
+                    <button id="btn-start-selected" onclick="startSelectedQuiz()" disabled
+                        class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-bold rounded-xl shadow-sm transition cursor-pointer disabled:cursor-not-allowed">
+                        퀴즈 시작하기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 퀴즈 진행 화면 -->
+        <section id="view-quiz" class="hidden max-w-2xl mx-auto space-y-6">
+            <!-- 상단 진행 상태 바 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div class="flex items-center justify-between text-sm">
+                    <span id="quiz-set-title" class="font-bold text-indigo-600">1~50번째 한자 (50문제)</span>
+                    <span id="quiz-counter" class="font-semibold text-slate-600">1 / 50 문제</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 2%"></div>
+                </div>
+            </div>
+
+            <!-- 문제 카드 -->
+            <div class="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-md text-center space-y-8 relative overflow-hidden">
+                <!-- 한자 표시 영역 -->
+                <div class="py-4">
+                    <span class="inline-block text-xs font-medium text-slate-400 mb-2 tracking-widest uppercase">다음 한자의 뜻과 음을 입력하세요</span>
+                    <div id="quiz-hanja" class="hanja-font text-7xl sm:text-8xl font-bold text-slate-900 select-none py-2">
+                        佳
+                    </div>
+                </div>
+
+                <!-- 입력 폼 (Tab 키 이동 최적화) -->
+                <form id="quiz-form" onsubmit="handleQuizSubmit(event)" class="space-y-5 text-left max-w-md mx-auto">
+                    <!-- 동적으로 1쌍 또는 2쌍의 뜻·음 입력 칸 렌더링 -->
+                    <div id="quiz-inputs-container" class="space-y-4">
+                        <!-- 자바스크립트에서 문제의 pairs 개수에 맞춰 생성 -->
+                    </div>
+
+                    <!-- 피드백 메시지 영역 (즉시 확인 시 표시) -->
+                    <div id="instant-feedback" class="hidden p-4 rounded-xl text-sm font-medium text-center transition-all"></div>
+
+                    <!-- 제출 버튼 (tabindex="5") -->
+                    <div class="pt-2">
+                        <button type="submit" id="btn-submit-answer" tabindex="5"
+                            class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-base rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <span>정답 확인 및 다음</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. 결과 및 오답 리스트 화면 -->
+        <section id="view-result" class="hidden max-w-3xl mx-auto space-y-6">
+            <!-- 점수 요약 카드 -->
+            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm text-center space-y-4">
+                <div id="result-badge" class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">
+                    학습 완료
+                </div>
+                <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-slate-900">퀴즈 결과</h2>
+                
+                <div class="py-4 flex items-center justify-center gap-6 sm:gap-10">
+                    <div class="text-center">
+                        <p class="text-xs font-medium text-slate-500 mb-1">획득 점수 (1자당 1점)</p>
+                        <p class="text-4xl sm:text-5xl font-extrabold text-indigo-600">
+                            <span id="result-score">0</span><span class="text-xl sm:text-2xl text-slate-400 font-semibold"> / <span id="result-total">50</span>점</span>
+                        </p>
+                    </div>
+                    <div class="h-12 w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <p class="text-xs font-medium text-slate-500 mb-1">틀린 문제</p>
+                        <p class="text-4xl sm:text-5xl font-extrabold text-rose-500">
+                            <span id="result-wrong-count">0</span><span class="text-xl sm:text-2xl text-slate-400 font-semibold">개</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 액션 버튼 그룹 -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button id="btn-retry-wrong" onclick="retryWrongQuestions()"
+                        class="w-full sm:w-auto px-6 py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>틀린 문제만 다시 풀기</span>
+                    </button>
+                    <button onclick="retryCurrentSet()"
+                        class="w-full sm:w-auto px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition">
+                        선택 구간 전체 다시 풀기
+                    </button>
+                    <button onclick="goHome()"
+                        class="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl transition">
+                        구간 다시 선택
+                    </button>
+                </div>
+            </div>
+
+            <!-- 틀린 문제 리스트 영역 -->
+            <div id="wrong-list-container" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <span>틀린 한자 복습 리스트</span>
+                    </h3>
+                    <span class="text-xs text-slate-500">정확한 뜻과 음을 꼭 확인하세요</span>
+                </div>
+                <div id="wrong-list" class="divide-y divide-slate-100">
+                    <!-- 자바스크립트로 오답 카드 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 만점 축하 메시지 (틀린 문제가 없을 때 표시) -->
+            <div id="perfect-score-box" class="hidden bg-emerald-50 border border-emerald-200 p-8 rounded-3xl text-center space-y-2">
+                <div class="text-4xl mb-2">🎉</div>
+                <h3 class="text-xl font-bold text-emerald-900">완벽합니다! 선택한 구간의 한자를 모두 맞히셨습니다!</h3>
+                <p class="text-sm text-emerald-700">다른 한자 구간도 선택해서 900자 전체 정복에 도전해 보세요.</p>
+            </div>
+        </section>
+
+        <!-- 4. 세트 미리보기 모달 (구간 내 50자 미리 학습용) -->
+        <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                    <h3 id="modal-title" class="text-lg font-bold text-slate-900">1~50번째 한자 미리보기</h3>
+                    <button onclick="closePreviewModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div id="modal-content" class="p-5 overflow-y-auto divide-y divide-slate-100">
+                    <!-- 미리보기 리스트 -->
+                </div>
+                <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+                    <button onclick="closePreviewModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition">닫기</button>
+                    <button id="modal-start-btn" class="px-5 py-2.5 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition">이 구간만 바로 풀기</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. 한문교육용 기초한자 (회복할 복/다시 부 ~ 바랄 희 전체 수록)
+        // =========================================================================
+        const RAW_HANJA_DATA = `
+復:회복할 복/다시 부|服:옷 복|福:복 복|本:근본 본|奉:받들 봉|逢:만날 봉|否:아닐 부|夫:사나이 부|婦:아내 부|富:부유할 부|扶:도울 부|浮:뜨다 부|父:아버지 부|部:떼 부/거느릴 부|北:북쪽 북|分:나눌 분|不:아닐 불|佛:부처 불|朋:벗 붕|比:견줄 비|悲:슬플 비|非:아닐 비|飛:날다 비|鼻:코 비|備:갖출 비|貧:가난할 빈|氷:얼음 빙|事:일 사|仕:섬길 사|使:부릴 사|私:사사로울 사|四:넷 사|史:역사 사|士:선비 사|寺:절 사|巳:여섯째지지 사|射:쏠 사|思:생각 사|師:스승 사|死:죽을 사|絲:실 사|舍:집 사|謝:사례할 사|山:산 산|散:흩어질 산|產:낳을 산|算:셀 산|殺:죽일 살|三:셋 삼|上:위 상|傷:다칠 상|喪:잃을 상|商:장사 상|尙:오히려 상|常:항상 상|想:생각 상|相:서로 상|賞:상줄 상|霜:서리 상|色:빛 색|生:나다 생|序:차례 서|暑:더울 서|書:책 서|西:서쪽 서|夕:저녁 석|席:자리 석|昔:예 석|惜:아낄 석|石:돌 석|仙:신선 선|先:먼저 선|善:착할 선|線:줄 선|船:배 선|選:가릴 선|鮮:신선할 선|舌:혀 설|設:베풀 설|說:말씀 설|雪:눈 설|城:성 성|姓:성씨 성|性:성품 성|成:이룰 성|星:별 성|盛:성할 성|省:살필 성|聖:성인 성|聲:소리 성|誠:정성 성|世:세상 세|勢:형세 세|歲:해 세|洗:씻을 세|稅:세금 세|細:가늘 세|小:작을 소|少:적을 소|所:바 소|消:사라질 소|笑:웃을 소|素:본디 소|俗:풍속 속|續:이을 속|速:빠를 속|孫:손자 손|松:소나무 송|送:보낼 송|修:닦을 수|受:받을 수|壽:목숨 수|守:지킬 수|愁:근심 수|手:손 수|授:줄 수|收:거둘 수|數:셀 수|樹:나무 수|水:물 수|秀:빼어날 수|誰:누구 수|雖:비록 수|須:모름지기 수|首:머리 수|叔:아저씨 숙|宿:잘 숙|淑:맑을 숙|純:순수할 순|順:순할 순|戌:열한째지지 술|崇:높을 숭|拾:줍다 습|習:익힐 습|乘:탈 승|勝:이길 승|承:이을 승|始:처음 시/비로소 시|市:시장 시|施:베풀 시|是:옳을 시|時:때 시|示:보일 시|視:볼 시|詩:글 시/시 시|試:시험할 시|式:법 식|植:심을 식|識:알 식|食:먹을 식|信:믿을 신|新:새 신|申:아홉째지지 신|神:귀신 신|臣:신하 신|身:몸 신|辛:매울 신|失:잃을 실|室:집 실|實:열매 실|心:마음 심|深:깊을 심|甚:심할 심|十:열 십|氏:성씨 씨|兒:아이 아|我:나 아|惡:악할 악|安:편안할 안|案:책상 안|眼:눈 안|顏:얼굴 안|巖:바위 암|暗:어두울 암|仰:우러를 앙|哀:슬플 애|愛:사랑할 애|也:어조사 야|野:들 야|夜:밤 야|弱:약할 약|約:맺을 약|若:같을 약|藥:약 약|揚:날릴 양|洋:큰바다 양|羊:양 양|讓:사양할 양|陽:볕 양|養:기를 양|於:어조사 어|漁:고기잡을 어|語:말씀 어|魚:물고기 어|億:억 억|憶:생각할 억|言:말씀 언|嚴:엄할 엄|予:나 여|業:일 업|如:같을 여|汝:너 여|與:더불 여|餘:남을 여|亦:또 역|易:바꿀 역/쉬울 이|逆:거스를 역|然:그러할 연|煙:연기 연|研:갈다 연|悅:기쁠 열|熱:더울 열|炎:불꽃 염|葉:잎 엽|榮:영화로울 영|永:길다 영|英:꽃부리 영|迎:맞을 영|藝:재주 예|五:다섯 오|午:낮 오|吾:나 오|悟:깨달을 오|烏:까마귀 오|誤:그르칠 오|屋:집 옥|玉:구슬 옥|溫:따뜻할 온|瓦:기와 와|臥:누울 와|完:완전할 완|曰:말할 왈|往:갈 왕|外:바깥 외|王:임금 왕|要:중요할 요|欲:하고자할 욕|浴:목욕할 욕|勇:날랠 용|容:얼굴 용|用:쓸 용|于:어조사 우|又:또 우|友:벗 우|右:오른 우|宇:집 우|尤:더욱 우|憂:근심 우|牛:소 우|遇:만날 우|雨:비 우|云:말할 운|運:옮길 운/운수 운|雲:구름 운|雄:수컷 웅|元:으뜸 원|原:근원 원|圓:둥글 원|園:동산 원|怨:원망할 원|遠:멀 원|願:원할 원|月:달 월|位:자리 위|偉:클 위|危:위태로울 위|威:위엄 위|為:할 위|唯:오직 유|幼:어릴 유|有:있을 유|柔:부드러울 유|油:기름 유|猶:오히려 유|由:말미암을 유|遊:놀 유|遺:남길 유|酉:열째지지 유|肉:고기 육|育:기를 육|銀:은 은|恩:은혜 은|乙:둘째천간 을|吟:읊을 음|陰:그늘 음|音:소리 음|飲:마실 음|泣:울 읍|邑:고을 읍|應:응할 응|意:뜻 의|依:의지할 의|矣:어조사 의|義:옳을 의|衣:옷 의|議:의논 의|醫:의원 의|二:둘 이|以:써 이|已:이미 이|異:다를 이|移:옮길 이|而:말이을 이|耳:귀 이|人:사람 인|仁:어질 인|印:도장 인|寅:셋째지지 인|因:인할 인|忍:참을 인|認:알다 인|引:끌 인|一:하나 일|日:날 일/해 일|壬:아홉째천간 임|入:들어갈 입|姊:손위누이 자|子:아들 자|字:글자 자|慈:사랑할 자|者:사람 자|自:스스로 자|作:지을 작|昨:어제 작|才:재주 재|材:재목 재|栽:심을 재|再:다시 재|哉:어조사 재|在:있을 재|財:재물 재|爭:다툴 쟁|低:낮을 저|著:나타날 저/지을 저|貯:쌓을 저|敵:대적할 적|的:과녁 적|赤:붉을 적|適:맞을 적|全:온전 전|典:법전 전|前:앞 전|展:펼 전|戰:싸움 전|田:밭 전|錢:돈 전|電:번개 전|傳:전할 전|節:마디 절|絕:끊을 절|店:가게 점|接:이을 접|丁:장정 정/넷째천간 정|井:우물 정|停:머무를 정|定:정할 정|庭:뜰 정|情:뜻 정|正:바를 정|淨:깨끗할 정|精:자세할 정|貞:곧을 정|靜:고요할 정|政:정사 정|頂:정수리 정|帝:임금 제|弟:아우 제|祭:제사 제|製:지을 제|第:차례 제|諸:모두 제|除:덜다 제|題:제목 제|兆:조 조|助:도울 조|早:이를 조|朝:아침 조|祖:할아버지 조|造:만들 조|調:고를 조|鳥:새 조|族:겨레 족|足:발 족|存:있을 존|尊:높을 존|卒:군사 졸|宗:마루 종|從:따를 종|種:씨 종/종류 종|終:마칠 종|鐘:쇠북 종|坐:앉을 좌|左:왼쪽 좌|罪:허물 죄|主:주인 주|住:살 주|宙:집 주|晝:낮 주|朱:붉을 주|注:물댈 주|酒:술 주|走:달릴 주|竹:대나무 죽|中:가운데 중|重:무거울 중|衆:무리 중|卽:곧 즉|增:더할 증|曾:일찍 증|證:증거 증|之:갈 지/어조사 지|只:다만 지|地:땅 지|志:뜻 지|持:가질 지|指:가리킬 지|支:지탱할 지|枝:가지 지|止:그칠 지|知:알다 지|紙:종이 지|至:이를 지|直:곧을 직|盡:다할 진|真:참 진|辰:다섯째지지 진/별 신|進:나아갈 진|質:바탕 질|執:잡을 집|集:모을 집|且:또 차|借:빌릴 차|次:버금 차|此:이 차|着:붙을 착|察:살필 찰|參:참여할 참|唱:부를 창|昌:창성할 창|窓:창문 창|採:캘 채|菜:나물 채|責:꾸짖을 책|冊:책 책|妻:아내 처|處:곳 처|尺:자 척|千:일천 천|天:하늘 천|川:내 천|泉:샘 천|淺:얕을 천|鐵:쇠 철|晴:갤 청|清:맑을 청|聽:들을 청|請:청할 청|青:푸를 청|體:몸 체|初:처음 초|招:부를 초|草:풀 초|寸:마디 촌|村:마을 촌|最:가장 최|推:밀다 추|秋:가을 추|追:쫓을 추|丑:둘째지지 축|祝:빌 축|春:봄 춘|出:나갈 출|充:찰 충|忠:충성 충|蟲:벌레 충|取:가질 취|吹:불다 취|就:나아갈 취|治:다스릴 치|致:이를 치|齒:이 치|則:법칙 칙|親:친할 친|七:일곱 칠|針:바늘 침|快:상쾌할 쾌|他:다를 타/남 타|打:칠 타|脫:벗을 탈|探:찾을 탐|泰:클 태|太:클 태|土:흙 토|宅:집 택|統:거느릴 통|通:통할 통|退:물러날 퇴|投:던질 투|敗:패할 패|特:특별할 특|波:물결 파|破:깨뜨릴 파|判:판단할 판|八:여덟 팔|貝:조개 패|便:편할 편|片:조각 편|篇:책 편|表:겉 표|平:평평할 평|廢:닫을 폐|布:베 포/펼 포|抱:안을 포|暴:사나울 폭|品:물건 품|豐:풍성할 풍|風:바람 풍|彼:저 피|皮:가죽 피|匹:짝 필|必:반드시 필|筆:붓 필|下:아래 하|何:어찌 하|夏:여름 하|河:물 하|賀:하례할 하|學:배울 학|恨:한할 한|寒:찰 한|漢:한나라 한|閑:한가할 한|限:한정할 한|韓:나라이름 한|合:합할 합|恒:항상 항|亥:열둘째지지 해|害:해칠 해|海:바다 해|解:풀다 해|幸:다행 행|行:다닐 행|向:향할 향|鄉:시골 향|香:향기 향|虛:빌 허|許:허락할 허|革:가죽 혁/바꿀 혁|兄:형 형|刑:형벌 형|形:모양 형|惠:은혜 혜|乎:어조사 호|呼:부를 호|好:좋을 호|戶:집 호|湖:호수 호|虎:범 호|號:이름 호|或:혹시 혹|婚:혼인할 혼|混:섞을 혼|紅:붉을 홍|化:될 화|和:화목할 화|火:불 화|畫:그림 화|花:꽃 화|華:빛날 화|話:말씀 화|貨:재물 화|患:근심 환|歡:기쁠 환|活:살다 활|黃:누렇다 황|皇:임금 황|回:돌다 회|會:모일 회|孝:효도 효|效:본받을 효|厚:두터울 후|後:뒤 후|訓:가르칠 훈|休:쉴 휴|凶:흉할 흉|胸:가슴 흉|黑:검을 흑|興:일다 흥|喜:기쁠 희|希:바랄 희
+        `.trim();
+
+        // 데이터 파싱 및 구조화 (PDF 수록 순서 그대로 1번부터 부여)
+        const HANJA_LIST = RAW_HANJA_DATA.split('|').map((entry, index) => {
+            const [char, meaningSoundStr] = entry.split(':');
+            const variants = meaningSoundStr.split('/').map(v => {
+                const parts = v.trim().split(' ');
+                const sound = parts.pop();
+                const meaning = parts.join(' ');
+                return { meaning, sound, full: `${meaning} ${sound}` };
+            });
+            return {
+                id: index + 1,
+                char: char.trim(),
+                raw: meaningSoundStr.trim(),
+                pairs: variants
+            };
+        });
+
+        // 상단 뱃지에 현재 로드된 총 구간 및 한자 수 표시
+        const headerBadge = document.getElementById('header-progress-badge');
+        if (headerBadge) {
+            headerBadge.textContent = `총 ${Math.ceil(HANJA_LIST.length / 50)}구간 (50자 단위 · ${HANJA_LIST.length}자)`;
+        }
+
+        // 50개 단위로 구간 분할 (1~50번째, 51~100번째 ...)
+        const SETS = [];
+        const SET_SIZE = 50;
+        for (let i = 0; i < HANJA_LIST.length; i += SET_SIZE) {
+            const slice = HANJA_LIST.slice(i, i + SET_SIZE);
+            const startNum = slice[0].id;
+            const endNum = slice[slice.length - 1].id;
+            SETS.push({
+                setIndex: Math.floor(i / SET_SIZE),
+                setNumber: Math.floor(i / SET_SIZE) + 1,
+                label: `${startNum}~${endNum}번째 한자`,
+                startNum,
+                endNum,
+                items: slice
+            });
+        }
+
+        // =========================================================================
+        // 2. 상태 관리 및 로컬 스토리지 (복수 선택 지원)
+        // =========================================================================
+        let selectedSetIndices = new Set([0]);
+        let activeSessionTitle = "";
+        let baseSessionQuestions = [];
+        let currentQuestions = [];
+        let currentQuestionIdx = 0;
+        let userAnswers = [];
+        let isRetryWrongMode = false;
+        let isSingleSetSession = false;
+        let singleSetNumber = null;
+        let isSubmitting = false;
+
+        let savedScores = JSON.parse(localStorage.getItem('hanja900_scores_bok_hui') || '{}');
+        let globalWrongIds = new Set(JSON.parse(localStorage.getItem('hanja900_wrong_ids_bok_hui') || '[]'));
+
+        function saveProgress() {
+            localStorage.setItem('hanja900_scores_bok_hui', JSON.stringify(savedScores));
+            localStorage.setItem('hanja900_wrong_ids_bok_hui', JSON.stringify(Array.from(globalWrongIds)));
+            updateGlobalWrongBadge();
+        }
+
+        function updateGlobalWrongBadge() {
+            const btn = document.getElementById('btn-global-wrong');
+            const countSpan = document.getElementById('global-wrong-count');
+            if (globalWrongIds.size > 0) {
+                btn.classList.remove('hidden');
+                countSpan.textContent = globalWrongIds.size;
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 3. 화면 전환, 복수 선택 토글 및 그리드 렌더링
+        // =========================================================================
+        function switchView(viewName) {
+            ['view-home', 'view-quiz', 'view-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            renderSetGrid();
+            updateSelectionActionBar();
+            updateGlobalWrongBadge();
+            switchView('home');
+        }
+
+        function toggleSetSelection(setIdx) {
+            if (selectedSetIndices.has(setIdx)) {
+                selectedSetIndices.delete(setIdx);
+            } else {
+                selectedSetIndices.add(setIdx);
+            }
+            renderSetGrid();
+            updateSelectionActionBar();
+        }
+
+        function selectAllSets() {
+            SETS.forEach((_, idx) => selectedSetIndices.add(idx));
+            renderSetGrid();
+            updateSelectionActionBar();
+        }
+
+        function clearSelectedSets() {
+            selectedSetIndices.clear();
+            renderSetGrid();
+            updateSelectionActionBar();
+        }
+
+        function updateSelectionActionBar() {
+            const countEl = document.getElementById('selected-set-count');
+            const summaryEl = document.getElementById('selected-summary-text');
+            const detailEl = document.getElementById('selected-detail-text');
+            const startBtn = document.getElementById('btn-start-selected');
+
+            const sortedIndices = Array.from(selectedSetIndices).sort((a, b) => a - b);
+            const totalChars = sortedIndices.reduce((acc, idx) => acc + SETS[idx].items.length, 0);
+
+            countEl.textContent = `${sortedIndices.length}개`;
+
+            if (sortedIndices.length === 0) {
+                summaryEl.textContent = '선택된 구간이 없습니다';
+                detailEl.textContent = '학습할 칸을 1개 이상 선택해 주세요';
+                startBtn.disabled = true;
+            } else {
+                const labels = sortedIndices.map(idx => `${SETS[idx].startNum}~${SETS[idx].endNum}번째`);
+                const displayLabels = labels.length <= 3
+                    ? labels.join(', ')
+                    : `${labels.slice(0, 2).join(', ')} 외 ${labels.length - 2}개 구간`;
+
+                summaryEl.textContent = `총 ${totalChars}자 선택됨`;
+                detailEl.textContent = displayLabels;
+                startBtn.disabled = false;
+            }
+        }
+
+        function renderSetGrid() {
+            const grid = document.getElementById('sets-grid');
+            const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+            grid.innerHTML = '';
+
+            SETS.forEach((set, idx) => {
+                if (keyword) {
+                    const hasMatch = set.items.some(item =>
+                        item.char.includes(keyword) ||
+                        item.raw.toLowerCase().includes(keyword)
+                    );
+                    if (!hasMatch) return;
+                }
+
+                const isSelected = selectedSetIndices.has(idx);
+                const previewChars = set.items.slice(0, 10).map(item => item.char).join(' ');
+                const bestScore = savedScores[set.setNumber];
+                const isCompleted = bestScore !== undefined;
+                const isPerfect = bestScore === set.items.length;
+
+                const card = document.createElement('div');
+                card.onclick = () => toggleSetSelection(idx);
+                card.className = `cursor-pointer p-5 rounded-2xl border-2 transition-all flex flex-col justify-between gap-4 select-none ${
+                    isSelected
+                        ? 'border-indigo-600 bg-indigo-50/40 shadow-md ring-2 ring-indigo-600/10'
+                        : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm'
+                }`;
+
+                card.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-5 h-5 rounded-md flex items-center justify-center border transition ${
+                                    isSelected ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white'
+                                }">
+                                    ${isSelected ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                                </div>
+                                <span class="text-base font-bold text-slate-900">${set.label}</span>
+                            </div>
+                            ${isCompleted
+                                ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${isPerfect ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">최고 ${bestScore}/${set.items.length}</span>`
+                                : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500 shrink-0">${set.items.length}자</span>`
+                            }
+                        </div>
+                        <div class="bg-white/80 p-2.5 rounded-xl border border-slate-100 text-center">
+                            <p class="hanja-font text-base text-slate-700 tracking-wider truncate">${previewChars} …</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">(${set.items[0].raw} ~ ${set.items[set.items.length - 1].raw})</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1" onclick="event.stopPropagation()">
+                        <button onclick="openPreviewModal(${idx})" class="flex-1 py-2 px-3 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl transition">
+                            ${set.items.length}자 전체보기
+                        </button>
+                        <button onclick="startSingleSetQuiz(${idx})" class="flex-1 py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition">
+                            이 칸만 풀기
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // =========================================================================
+        // 4. 미리보기 모달 로직
+        // =========================================================================
+        function openPreviewModal(setIdx) {
+            const set = SETS[setIdx];
+            document.getElementById('modal-title').textContent = `${set.label} 미리보기 (총 ${set.items.length}자)`;
+            const content = document.getElementById('modal-content');
+            content.innerHTML = set.items.map(item => `
+                <div class="py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <span class="text-xs font-mono text-slate-400 w-8">${item.id}.</span>
+                        <span class="hanja-font text-2xl sm:text-3xl font-bold text-slate-900">${item.char}</span>
+                    </div>
+                    <span class="text-sm font-semibold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg">
+                        ${item.raw}
+                    </span>
+                </div>
+            `).join('');
+
+            const startBtn = document.getElementById('modal-start-btn');
+            startBtn.onclick = () => {
+                closePreviewModal();
+                startSingleSetQuiz(setIdx);
+            };
+
+            document.getElementById('preview-modal').classList.remove('hidden');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('preview-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 5. 퀴즈 실행 및 채점 로직 (단일 구간 / 다중 구간 선택 지원)
+        // =========================================================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // 단일 칸만 바로 시작할 때
+        function startSingleSetQuiz(setIdx) {
+            const set = SETS[setIdx];
+            isRetryWrongMode = false;
+            isSingleSetSession = true;
+            singleSetNumber = set.setNumber;
+
+            const shouldShuffle = document.getElementById('chk-shuffle')?.checked;
+            const questions = shouldShuffle ? shuffleArray(set.items) : [...set.items];
+
+            baseSessionQuestions = [...questions];
+            currentQuestions = [...questions];
+            activeSessionTitle = `${set.label} (${set.items.length}문제)`;
+            initQuizSession(activeSessionTitle);
+        }
+
+        // 체크박스로 선택한 1개 또는 여러 구간을 동시에 시작할 때
+        function startSelectedQuiz() {
+            const sortedIndices = Array.from(selectedSetIndices).sort((a, b) => a - b);
+            if (sortedIndices.length === 0) return;
+
+            isRetryWrongMode = false;
+            if (sortedIndices.length === 1) {
+                isSingleSetSession = true;
+                singleSetNumber = SETS[sortedIndices[0]].setNumber;
+            } else {
+                isSingleSetSession = false;
+                singleSetNumber = null;
+            }
+
+            let combinedItems = [];
+            sortedIndices.forEach(idx => {
+                combinedItems = combinedItems.concat(SETS[idx].items);
+            });
+
+            const shouldShuffle = document.getElementById('chk-shuffle')?.checked;
+            if (shouldShuffle) {
+                combinedItems = shuffleArray(combinedItems);
+            }
+
+            const titleText = sortedIndices.length === 1
+                ? `${SETS[sortedIndices[0]].label} (${combinedItems.length}문제)`
+                : `${sortedIndices.length}개 구간 통합 (${combinedItems.length}문제)`;
+
+            baseSessionQuestions = [...combinedItems];
+            currentQuestions = [...combinedItems];
+            activeSessionTitle = titleText;
+            initQuizSession(activeSessionTitle);
+        }
+
+        function startGlobalWrongQuiz() {
+            const wrongItems = HANJA_LIST.filter(item => globalWrongIds.has(item.id));
+            if (wrongItems.length === 0) return;
+            isRetryWrongMode = true;
+            isSingleSetSession = false;
+            singleSetNumber = null;
+            baseSessionQuestions = [...wrongItems];
+            currentQuestions = [...wrongItems];
+            activeSessionTitle = `누적 오답 노트 복습 (${wrongItems.length}자)`;
+            initQuizSession(activeSessionTitle);
+        }
+
+        function initQuizSession(titleText) {
+            currentQuestionIdx = 0;
+            userAnswers = [];
+            isSubmitting = false;
+
+            document.getElementById('quiz-set-title').textContent = titleText;
+            switchView('quiz');
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const q = currentQuestions[currentQuestionIdx];
+            const total = currentQuestions.length;
+            const pairCount = q.pairs.length;
+
+            // 진행률 업데이트
+            document.getElementById('quiz-counter').textContent = `${currentQuestionIdx + 1} / ${total} 문제`;
+            const pct = ((currentQuestionIdx + 1) / total) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+            // 문제 한자 출력
+            document.getElementById('quiz-hanja').textContent = q.char;
+
+            // 입력 컨테이너 동적 생성 (뜻·음이 1개면 1줄, 2개면 2줄 생성)
+            const container = document.getElementById('quiz-inputs-container');
+
+            let html = '';
+            for (let i = 0; i < pairCount; i++) {
+                const labelPrefix = pairCount > 1 ? ` (${i + 1})` : '';
+                const meaningTab = i * 2 + 1;
+                const soundTab = i * 2 + 2;
+
+                html += `
+                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 sm:gap-4 ${pairCount > 1 ? 'p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/80' : ''}">
+                        <div class="sm:col-span-3 space-y-1.5">
+                            <label for="input-meaning-${i}" class="block text-xs font-bold text-slate-600 ml-1">
+                                뜻${labelPrefix}
+                            </label>
+                            <input type="text" id="input-meaning-${i}" tabindex="${meaningTab}" autocomplete="off" placeholder="뜻"
+                                class="w-full px-4 py-3 text-lg font-medium bg-white border-2 border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 transition">
+                        </div>
+                        <div class="sm:col-span-2 space-y-1.5">
+                            <label for="input-sound-${i}" class="block text-xs font-bold text-slate-600 ml-1">
+                                음${labelPrefix}
+                            </label>
+                            <input type="text" id="input-sound-${i}" tabindex="${soundTab}" autocomplete="off" placeholder="음"
+                                class="w-full px-4 py-3 text-lg font-medium bg-white border-2 border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 transition">
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+
+            const feedbackBox = document.getElementById('instant-feedback');
+            feedbackBox.classList.add('hidden');
+
+            // 첫 번째 뜻 입력창으로 자동 포커스
+            setTimeout(() => {
+                const firstInput = document.getElementById('input-meaning-0');
+                if (firstInput) firstInput.focus();
+            }, 50);
+        }
+
+        // 뜻 문자열 정규화 함수 (예: "아름다울", "아름답다", "할", "다" 등 유연한 채점 지원)
+        function normalizeMeaning(str) {
+            return str.replace(/\s+/g, '').replace(/(할|을|를|다|의)$/g, '');
+        }
+
+        function isSinglePairMatch(targetPair, inputMeaning, inputSound) {
+            const cleanMeaning = inputMeaning.trim().replace(/\s+/g, '');
+            const cleanSound = inputSound.trim().replace(/\s+/g, '');
+            if (!cleanMeaning || !cleanSound) return false;
+
+            const targetSound = targetPair.sound.replace(/\s+/g, '');
+            const targetMeaningExact = targetPair.meaning.replace(/\s+/g, '');
+            const targetMeaningStem = normalizeMeaning(targetPair.meaning);
+            const userMeaningStem = normalizeMeaning(cleanMeaning);
+
+            const isSoundMatch = (cleanSound === targetSound);
+            const isMeaningMatch = (
+                cleanMeaning === targetMeaningExact ||
+                (targetMeaningStem.length > 0 && userMeaningStem === targetMeaningStem)
+            );
+            return isSoundMatch && isMeaningMatch;
+        }
+
+        // 복수 뜻·음 한자의 경우 모든 쌍을 중복 없이 정확히 맞혀야 정답 인정 (순서 무관)
+        function checkAnswer(questionItem, userPairs) {
+            const targetPairs = questionItem.pairs;
+            if (userPairs.length !== targetPairs.length) return false;
+
+            const matchedTargetIndices = new Set();
+            for (const uPair of userPairs) {
+                let foundIdx = -1;
+                for (let tIdx = 0; tIdx < targetPairs.length; tIdx++) {
+                    if (matchedTargetIndices.has(tIdx)) continue;
+                    if (isSinglePairMatch(targetPairs[tIdx], uPair.meaning, uPair.sound)) {
+                        foundIdx = tIdx;
+                        break;
+                    }
+                }
+                if (foundIdx === -1) return false;
+                matchedTargetIndices.add(foundIdx);
+            }
+            return matchedTargetIndices.size === targetPairs.length;
+        }
+
+        function handleQuizSubmit(e) {
+            e.preventDefault();
+            if (isSubmitting) return;
+
+            const currentItem = currentQuestions[currentQuestionIdx];
+            const pairCount = currentItem.pairs.length;
+            const userPairs = [];
+
+            // 모든 입력 칸 검증 (빈칸 있으면 해당 칸으로 자동 포커스)
+            for (let i = 0; i < pairCount; i++) {
+                const mInput = document.getElementById(`input-meaning-${i}`);
+                const sInput = document.getElementById(`input-sound-${i}`);
+                const mVal = mInput.value.trim();
+                const sVal = sInput.value.trim();
+
+                if (!mVal) {
+                    mInput.focus();
+                    mInput.classList.add('border-rose-500');
+                    setTimeout(() => mInput.classList.remove('border-rose-500'), 800);
+                    return;
+                }
+                if (!sVal) {
+                    sInput.focus();
+                    sInput.classList.add('border-rose-500');
+                    setTimeout(() => sInput.classList.remove('border-rose-500'), 800);
+                    return;
+                }
+                userPairs.push({ meaning: mVal, sound: sVal });
+            }
+
+            isSubmitting = true;
+            for (let i = 0; i < pairCount; i++) {
+                document.getElementById(`input-meaning-${i}`).disabled = true;
+                document.getElementById(`input-sound-${i}`).disabled = true;
+            }
+
+            const isCorrect = checkAnswer(currentItem, userPairs);
+            const userCombinedDisplay = userPairs.map(p => `${p.meaning} ${p.sound}`).join(' / ');
+
+            // 답안 기록
+            userAnswers.push({
+                question: currentItem,
+                userDisplay: userCombinedDisplay,
+                isCorrect
+            });
+
+            // 글로벌 오답 노트 갱신
+            if (isCorrect) {
+                globalWrongIds.delete(currentItem.id);
+            } else {
+                globalWrongIds.add(currentItem.id);
+            }
+            saveProgress();
+
+            // 짧은 피드백 표시 후 자동으로 다음 문제 이동
+            const feedbackBox = document.getElementById('instant-feedback');
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-rose-50', 'text-rose-700');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'text-emerald-700');
+                feedbackBox.innerHTML = `⭕ 정답입니다! <strong>(${currentItem.raw})</strong>`;
+            } else {
+                feedbackBox.classList.add('bg-rose-50', 'text-rose-700');
+                feedbackBox.innerHTML = `❌ 오답입니다. 정답: <strong>${currentItem.raw}</strong>`;
+            }
+
+            setTimeout(() => {
+                isSubmitting = false;
+                if (currentQuestionIdx + 1 < currentQuestions.length) {
+                    currentQuestionIdx++;
+                    renderCurrentQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }, isCorrect ? 550 : 1200);
+        }
+
+        // =========================================================================
+        // 6. 결과 화면 및 틀린 문제만 다시 풀기
+        // =========================================================================
+        function finishQuiz() {
+            const totalCount = currentQuestions.length;
+            const correctCount = userAnswers.filter(a => a.isCorrect).length;
+            const wrongAnswers = userAnswers.filter(a => !a.isCorrect);
+
+            // 단일 구간 전체를 푼 경우 최고 점수 저장
+            if (isSingleSetSession && singleSetNumber !== null && !isRetryWrongMode) {
+                const prevBest = savedScores[singleSetNumber] || 0;
+                if (correctCount > prevBest) {
+                    savedScores[singleSetNumber] = correctCount;
+                    saveProgress();
+                }
+            }
+
+            // 결과 UI 업데이트
+            const titleEl = document.getElementById('result-title');
+            titleEl.textContent = isRetryWrongMode
+                ? `오답 복습 결과`
+                : `${activeSessionTitle} 결과`;
+
+            document.getElementById('result-score').textContent = correctCount;
+            document.getElementById('result-total').textContent = totalCount;
+            document.getElementById('result-wrong-count').textContent = wrongAnswers.length;
+
+            const retryWrongBtn = document.getElementById('btn-retry-wrong');
+            const wrongContainer = document.getElementById('wrong-list-container');
+            const perfectBox = document.getElementById('perfect-score-box');
+            const wrongListEl = document.getElementById('wrong-list');
+
+            if (wrongAnswers.length > 0) {
+                retryWrongBtn.classList.remove('hidden');
+                wrongContainer.classList.remove('hidden');
+                perfectBox.classList.add('hidden');
+
+                wrongListEl.innerHTML = wrongAnswers.map((item, idx) => `
+                    <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-4">
+                            <span class="w-7 h-7 rounded-full bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center shrink-0">
+                                ${idx + 1}
+                            </span>
+                            <span class="hanja-font text-4xl font-bold text-slate-900">${item.question.char}</span>
+                            <div>
+                                <p class="text-xs text-slate-400">정답 (훈·음)</p>
+                                <p class="text-base font-bold text-indigo-700">${item.question.raw}</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-right">
+                            <span class="text-slate-400 block">내가 쓴 답</span>
+                            <span class="font-semibold text-rose-600 line-through">${item.userDisplay}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                retryWrongBtn.classList.add('hidden');
+                wrongContainer.classList.add('hidden');
+                perfectBox.classList.remove('hidden');
+            }
+
+            switchView('result');
+        }
+
+        // 틀린 문제만 추출하여 재시험 시작
+        function retryWrongQuestions() {
+            const wrongQuestions = userAnswers
+                .filter(a => !a.isCorrect)
+                .map(a => a.question);
+
+            if (wrongQuestions.length === 0) return;
+
+            isRetryWrongMode = true;
+            currentQuestions = wrongQuestions;
+            initQuizSession(`틀린 문제 다시 풀기 (${wrongQuestions.length}문제)`);
+        }
+
+        function retryCurrentSet() {
+            isRetryWrongMode = false;
+            currentQuestions = [...baseSessionQuestions];
+            initQuizSession(activeSessionTitle);
+        }
+
+        // =========================================================================
+        // 7. 초기화
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSetGrid();
+            updateSelectionActionBar();
+            updateGlobalWrongBadge();
+        });
+    </script>
+</body>
+</html>
